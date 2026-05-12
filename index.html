@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFT Group — Board Technology Risk Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --paper:   #f4f1ea;
+  --paper2:  #ebe8e0;
+  --paper3:  #dedad0;
+  --ink:     #0d0c09;
+  --ink2:    #2e2c26;
+  --ink3:    #7a7568;
+  --rule:    rgba(13,12,9,.1);
+  --rule2:   rgba(13,12,9,.06);
+
+  --crit:    #b02c14;
+  --crit-bg: #fce9e5;
+  --high:    #a86010;
+  --high-bg: #fdf2e0;
+  --mod:     #246b5a;
+  --mod-bg:  #e0f2ec;
+  --low:     #2a4a80;
+  --low-bg:  #e4ecf8;
+  --done:    #2e2e2e;
+  --done-bg: #ebebeb;
+}
+
+html,body{
+  width:100%;min-height:100vh;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+}
+
+/* ── OUTER SHELL ── */
+.page{
+  max-width:1260px;
+  margin:0 auto;
+  padding:2.5rem 3rem 3.5rem;
+}
+
+/* ── REGISTRATION MARKS ── */
+.reg{position:absolute;opacity:.18}
+.reg.tl{top:1rem;left:1rem;width:16px;height:16px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.reg.tr{top:1rem;right:1rem;width:16px;height:16px;border-top:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+.reg.bl{bottom:1rem;left:1rem;width:16px;height:16px;border-bottom:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.reg.br{bottom:1rem;right:1rem;width:16px;height:16px;border-bottom:1.5px solid var(--ink);border-right:1.5px solid var(--ink)}
+
+/* ── DOCUMENT HEADER ── */
+.doc-header{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:end;
+  padding-bottom:1rem;
+  border-bottom:2.5px solid var(--ink);
+  margin-bottom:0;
+  gap:1rem;
+}
+.dh-left{display:flex;flex-direction:column;gap:3px}
+.dh-kicker{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--crit);
+}
+.dh-org{
+  font-family:'Inter',sans-serif;font-weight:500;
+  font-size:12px;letter-spacing:.04em;color:var(--ink3);
+}
+.dh-center{text-align:center}
+.dh-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:600;letter-spacing:-.01em;
+  color:var(--ink);line-height:1;
+}
+.dh-title em{font-style:italic;color:var(--ink3)}
+.dh-right{
+  display:flex;flex-direction:column;
+  align-items:flex-end;gap:3px;
+}
+.dh-meta{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+}
+.dh-class{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--crit);font-weight:500;
+}
+
+/* ── OVERALL RATING BAND ── */
+.rating-band{
+  display:grid;
+  grid-template-columns:1fr repeat(5,auto);
+  align-items:center;
+  gap:1.5rem;
+  background:var(--ink);
+  padding:.85rem 1.5rem;
+  margin-bottom:0;
+}
+.rb-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;font-style:italic;font-weight:400;
+  color:rgba(255,255,255,.55);letter-spacing:.04em;
+}
+.rb-stat{text-align:center;flex-shrink:0}
+.rb-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:600;line-height:1;
+  color:#fff;
+}
+.rb-lbl{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.38);margin-top:2px;
+}
+.rb-sep{width:1px;height:36px;background:rgba(255,255,255,.1)}
+.rb-rating{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:700;line-height:1;
+  color:#e05a38;
+  letter-spacing:-.02em;
+}
+.rb-rating-lbl{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.38);margin-top:2px;
+}
+
+/* ── MAIN LAYOUT ── */
+.main{
+  display:grid;
+  grid-template-columns:1fr 280px;
+  grid-template-rows:auto auto;
+  gap:0;
+  border:1px solid var(--rule);
+  border-top:none;
+}
+
+/* ── LEFT COLUMN ── */
+.col-left{
+  grid-column:1;grid-row:1/3;
+  border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;
+}
+
+/* ── RIGHT COLUMN ── */
+.col-right{
+  grid-column:2;grid-row:1/3;
+  display:flex;flex-direction:column;
+}
+
+/* ── BLOCK SHARED ── */
+.block{
+  padding:1.1rem 1.25rem;
+  border-bottom:1px solid var(--rule);
+}
+.block:last-child{border-bottom:none}
+.block-title{
+  font-family:'DM Mono',monospace;
+  font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:.85rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.block-title::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+/* ── TOP 5 RISKS ── */
+.risk-list{display:flex;flex-direction:column;gap:0}
+.risk-item{
+  display:grid;
+  grid-template-columns:24px 1fr auto auto 90px;
+  align-items:center;
+  gap:.65rem;
+  padding:.6rem 0;
+  border-bottom:1px solid var(--rule2);
+  transition:background .1s;
+  cursor:default;
+}
+.risk-item:last-child{border-bottom:none}
+.risk-item:hover{margin:0 -.5rem;padding-left:.5rem;padding-right:.5rem;background:rgba(13,12,9,.025);border-radius:4px}
+.ri-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:600;color:var(--paper3);
+  text-align:center;line-height:1;
+}
+.ri-body{display:flex;flex-direction:column;gap:2px}
+.ri-name{font-size:12.5px;font-weight:500;color:var(--ink2);line-height:1.2}
+.ri-sub{font-size:10.5px;color:var(--ink3)}
+.ri-trend{
+  font-size:20px;font-weight:700;line-height:1;
+  flex-shrink:0;
+}
+.ri-badge{
+  display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:20px;
+  font-size:9.5px;font-weight:600;white-space:nowrap;
+  flex-shrink:0;
+}
+.ri-owner{
+  font-size:10px;color:var(--ink3);
+  text-align:right;line-height:1.3;
+}
+
+/* badge colours */
+.bc{background:var(--crit-bg);color:var(--crit)}
+.bh{background:var(--high-bg);color:var(--high)}
+.bm{background:var(--mod-bg);color:var(--mod)}
+.bl2{background:var(--low-bg);color:var(--low)}
+.bd{background:var(--done-bg);color:var(--done)}
+
+/* trend colours */
+.tr-up{color:var(--crit)}
+.tr-stable{color:var(--high)}
+.tr-dn{color:var(--mod)}
+
+/* ── DOMAIN GAUGES ── */
+.gauge-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.75rem;
+}
+.gauge{
+  background:#fff;
+  border:1px solid var(--rule);
+  border-radius:6px;
+  padding:.75rem;
+  position:relative;
+  overflow:hidden;
+}
+.gauge::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+}
+.gauge.crit::before{background:var(--crit)}
+.gauge.high::before{background:var(--high)}
+.gauge.mod::before{background:var(--mod)}
+.gauge.low::before{background:var(--low)}
+.g-label{
+  font-size:10px;font-weight:500;color:var(--ink3);
+  text-transform:uppercase;letter-spacing:.05em;
+  margin-bottom:.4rem;
+}
+.g-val-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem}
+.g-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:600;line-height:1;
+}
+.gauge.crit .g-val{color:var(--crit)}
+.gauge.high .g-val{color:var(--high)}
+.gauge.mod  .g-val{color:var(--mod)}
+.gauge.low  .g-val{color:var(--low)}
+.g-target{font-size:9px;color:var(--ink3)}
+.g-bar{height:4px;background:var(--paper3);border-radius:2px;overflow:hidden;margin-bottom:.3rem}
+.g-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.gauge.crit .g-fill{background:var(--crit)}
+.gauge.high .g-fill{background:var(--high)}
+.gauge.mod  .g-fill{background:var(--mod)}
+.gauge.low  .g-fill{background:var(--low)}
+.g-status{font-size:10px;color:var(--ink3);line-height:1.35}
+
+/* ── BUDGET BLOCK ── */
+.budget-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:.65rem;
+  margin-bottom:.75rem;
+}
+.bud-stat{text-align:center}
+.bud-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:600;line-height:1;
+  color:var(--ink);
+}
+.bud-lbl{font-size:9.5px;color:var(--ink3);margin-top:2px;line-height:1.3}
+.savings-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.4rem;
+}
+.sav-item{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.4rem .6rem;
+  background:#fff;border:1px solid var(--rule);border-radius:4px;
+}
+.sav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sav-text{font-size:11px;color:var(--ink2)}
+.sav-text strong{font-weight:600;color:var(--mod)}
+
+/* ── DECISIONS BLOCK ── */
+.decision-list{display:flex;flex-direction:column;gap:.6rem}
+.decision{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:.75rem;align-items:start;
+  padding:.75rem .85rem;
+  border-radius:5px;
+  border:1px solid;
+  position:relative;
+  transition:box-shadow .15s;
+  cursor:default;
+}
+.decision:hover{box-shadow:0 3px 14px rgba(13,12,9,.08)}
+.decision.d-urgent{background:var(--crit-bg);border-color:#f5c5ba}
+.decision.d-high{background:var(--high-bg);border-color:#f5deb0}
+.decision.d-note{background:var(--low-bg);border-color:#c0d4f0}
+.decision.d-satisfy{background:var(--mod-bg);border-color:#b0ddd2}
+.d-type{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:500;padding:3px 7px;border-radius:3px;
+  white-space:nowrap;margin-top:1px;
+}
+.decision.d-urgent .d-type{background:var(--crit);color:#fff}
+.decision.d-high   .d-type{background:var(--high);color:#fff}
+.decision.d-note   .d-type{background:var(--low);color:#fff}
+.decision.d-satisfy .d-type{background:var(--mod);color:#fff}
+.d-body{}
+.d-title{font-size:12.5px;font-weight:500;color:var(--ink2);margin-bottom:3px;line-height:1.2}
+.d-desc{font-size:11px;color:var(--ink3);line-height:1.45}
+.d-due{
+  font-family:'DM Mono',monospace;
+  font-size:9px;color:var(--ink3);
+  white-space:nowrap;text-align:right;
+  margin-top:2px;
+}
+
+/* ── RIGHT COLUMN BLOCKS ── */
+.rc-block{
+  padding:1rem 1.1rem;
+  border-bottom:1px solid var(--rule);
+  flex:1;
+}
+.rc-block:last-child{border-bottom:none}
+.rc-title{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:.75rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.rc-title::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+/* Compliance ring-style bars */
+.compliance-list{display:flex;flex-direction:column;gap:.55rem}
+.comp-item{}
+.comp-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.comp-lbl{font-size:11px;color:var(--ink2);font-weight:400}
+.comp-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-weight:600;
+}
+.comp-bar{height:3px;background:var(--paper3);border-radius:2px;overflow:hidden}
+.comp-fill{height:100%;border-radius:2px}
+.cv-crit{color:var(--crit)}.cf-crit{background:var(--crit)}
+.cv-high{color:var(--high)}.cf-high{background:var(--high)}
+.cv-mod{color:var(--mod)}.cf-mod{background:var(--mod)}
+.cv-low{color:var(--low)}.cf-low{background:var(--low)}
+
+/* Overall score dial */
+.overall-score{
+  text-align:center;
+  padding:1rem 0 .5rem;
+}
+.os-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:52px;font-weight:600;
+  color:var(--high);line-height:1;
+}
+.os-label{font-size:10px;color:var(--ink3);margin-top:3px}
+.os-trend{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:.4rem;font-size:11px;
+  color:var(--ink3);
+}
+
+/* Posture indicators */
+.posture-list{display:flex;flex-direction:column;gap:.45rem}
+.posture-item{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.45rem .6rem;
+  border-radius:4px;
+  border:1px solid var(--rule2);
+  background:#fff;
+}
+.posture-icon{
+  width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;
+}
+.posture-text{flex:1}
+.pt-name{font-size:11px;font-weight:500;color:var(--ink2);margin-bottom:1px}
+.pt-status{font-size:9.5px;color:var(--ink3)}
+.posture-badge{
+  font-size:9px;font-weight:600;
+  padding:2px 6px;border-radius:10px;
+  white-space:nowrap;flex-shrink:0;
+}
+
+/* Maturity snapshot */
+.maturity-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.4rem;
+}
+.mat-cell{
+  padding:.5rem .6rem;
+  border-radius:4px;
+  border:1px solid var(--rule2);
+}
+.mat-opco{font-size:10px;font-weight:500;color:var(--ink2);margin-bottom:2px}
+.mat-score{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;line-height:1;
+  margin-bottom:2px;
+}
+.mat-label{font-size:9px;color:var(--ink3)}
+.mat-bar{height:3px;border-radius:2px;margin-top:4px}
+
+/* ── FOOTER STRIP ── */
+.footer-strip{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  border-top:2px solid var(--ink);
+  margin-top:0;
+}
+.fs-cell{
+  padding:.7rem 1rem;
+  border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;gap:2px;
+}
+.fs-cell:last-child{border-right:none}
+.fs-lbl{
+  font-family:'DM Mono',monospace;
+  font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);
+}
+.fs-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:16px;font-weight:600;color:var(--ink);line-height:1;
+}
+.fs-sub{font-size:10px;color:var(--ink3)}
+
+/* ── DOC FOOTER ── */
+.doc-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:.75rem;margin-top:.5rem;
+  font-family:'DM Mono',monospace;
+  font-size:8.5px;letter-spacing:.07em;color:var(--ink3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.doc-header{animation:fadeUp .5s ease both}
+.rating-band{animation:fadeUp .5s .05s ease both}
+.main{animation:fadeUp .5s .1s ease both}
+.footer-strip{animation:fadeUp .4s .2s ease both}
+
+.risk-item{animation:fadeUp .4s ease both}
+.risk-item:nth-child(1){animation-delay:.12s}
+.risk-item:nth-child(2){animation-delay:.16s}
+.risk-item:nth-child(3){animation-delay:.20s}
+.risk-item:nth-child(4){animation-delay:.24s}
+.risk-item:nth-child(5){animation-delay:.28s}
+
+.decision{animation:fadeUp .4s ease both}
+.decision:nth-child(1){animation-delay:.14s}
+.decision:nth-child(2){animation-delay:.18s}
+.decision:nth-child(3){animation-delay:.22s}
+.decision:nth-child(4){animation-delay:.26s}
+
+.gauge{animation:fadeUp .4s ease both}
+.gauge:nth-child(1){animation-delay:.15s}
+.gauge:nth-child(2){animation-delay:.19s}
+.gauge:nth-child(3){animation-delay:.23s}
+.gauge:nth-child(4){animation-delay:.27s}
+
+/* ── PRINT ── */
+@media print{
+  *{animation:none!important}
+  .g-fill,.comp-fill{transition:none!important}
+  body{background:white}
+  .page{padding:1.5rem 2rem}
+}
+</style>
+</head>
+<body>
+<div class="page" style="position:relative">
+
+  <!-- Registration marks -->
+  <div class="reg tl"></div><div class="reg tr"></div>
+  <div class="reg bl"></div><div class="reg br"></div>
+
+  <!-- ══════════ DOCUMENT HEADER ══════════ -->
+  <div class="doc-header">
+    <div class="dh-left">
+      <div class="dh-kicker">Board Risk Committee · AFT Group Holdings</div>
+      <div class="dh-org">Aurelia Field Technologies Group · Group IT Risk &amp; Technical Lead</div>
+    </div>
+    <div class="dh-center">
+      <div class="dh-title">Board Technology <em>Risk Snapshot</em></div>
+    </div>
+    <div class="dh-right">
+      <div class="dh-meta">Q2 FY2025 · May 2025</div>
+      <div class="dh-meta">Next review: August 2025</div>
+      <div class="dh-class">Board Confidential</div>
+    </div>
+  </div>
+
+  <!-- ══════════ OVERALL RATING BAND ══════════ -->
+  <div class="rating-band">
+    <div class="rb-title">
+      "The Board is asked to note four areas of material exposure, endorse the proposed
+      R3.9M investment to close critical gaps, and direct management to eliminate repeat
+      audit findings before Q3."
+    </div>
+    <div class="rb-sep"></div>
+    <div class="rb-stat">
+      <div class="rb-val" style="color:#e05a38">4</div>
+      <div class="rb-lbl">Appetite breaches</div>
+    </div>
+    <div class="rb-sep"></div>
+    <div class="rb-stat">
+      <div class="rb-val">320</div>
+      <div class="rb-lbl">Critical vulns open</div>
+    </div>
+    <div class="rb-sep"></div>
+    <div class="rb-stat">
+      <div class="rb-val" style="color:#27ae60">R1.04M</div>
+      <div class="rb-lbl">Savings identified</div>
+    </div>
+    <div class="rb-sep"></div>
+    <div style="text-align:right">
+      <div class="rb-rating">HIGH</div>
+      <div class="rb-rating-lbl">Overall risk rating</div>
+    </div>
+  </div>
+
+  <!-- ══════════ MAIN GRID ══════════ -->
+  <div class="main">
+
+    <!-- ════ LEFT COLUMN ════ -->
+    <div class="col-left">
+
+      <!-- TOP 5 RISKS -->
+      <div class="block">
+        <div class="block-title">Top 5 Technology Risks — Board View</div>
+        <div class="risk-list">
+
+          <div class="risk-item">
+            <div class="ri-num">01</div>
+            <div class="ri-body">
+              <div class="ri-name">No Group-wide SIEM — Security Blind Spot</div>
+              <div class="ri-sub">Microsoft Sentinel active only at HQ. 3 of 4 OpCos have zero real-time threat detection. A breach in Nigeria, Kenya, or Southern Africa would not be detected for days or weeks. Funding decision required.</div>
+            </div>
+            <div class="ri-trend tr-up" title="Risk stable — not yet funded">→</div>
+            <div class="ri-badge bc">Critical</div>
+            <div class="ri-owner">Head of Security<br>Q3 FY2025</div>
+          </div>
+
+          <div class="risk-item">
+            <div class="ri-num">02</div>
+            <div class="ri-body">
+              <div class="ri-name">MFA Coverage Gap — 42% of Users Exposed</div>
+              <div class="ri-sub">Multi-factor authentication enforced for only 58% of group users. AFT East Africa at 34% — lagging behind Q2 mandate. Credential-based attacks are the most common breach vector. Active remediation underway.</div>
+            </div>
+            <div class="ri-trend tr-dn" title="Improving — SA and SA-N at 85%+">↓</div>
+            <div class="ri-badge bc">Critical</div>
+            <div class="ri-owner">Regional IT Mgrs<br>Q2 FY2025</div>
+          </div>
+
+          <div class="risk-item">
+            <div class="ri-num">03</div>
+            <div class="ri-body">
+              <div class="ri-name">Disaster Recovery Unvalidated — Nigeria &amp; Kenya</div>
+              <div class="ri-sub">DR plans exist but have not been tested in 18+ months. An unplanned outage in these regions has no confirmed recovery path. The platform serves 25,000 daily field users and R120M revenue depends on continuity.</div>
+            </div>
+            <div class="ri-trend tr-dn" title="Improving fast — WA test scheduled Q2">↓↓</div>
+            <div class="ri-badge bh">High</div>
+            <div class="ri-owner">IT Risk Lead<br>Q3 FY2025</div>
+          </div>
+
+          <div class="risk-item">
+            <div class="ri-num">04</div>
+            <div class="ri-body">
+              <div class="ri-name">Repeat Audit Findings — Third Consecutive Cycle</div>
+              <div class="ri-sub">Three high-severity findings remain unresolved entering a third audit cycle. AF-001 (SIEM) and AF-002 (MFA) are now 14 months old. The Audit Committee has formally escalated. Remediation tracker and owner accountability now enforced.</div>
+            </div>
+            <div class="ri-trend tr-stable" title="Stable — tracker active, still open">→</div>
+            <div class="ri-badge bh">High</div>
+            <div class="ri-owner">IT Risk Lead<br>Q3 FY2025</div>
+          </div>
+
+          <div class="risk-item">
+            <div class="ri-num">05</div>
+            <div class="ri-body">
+              <div class="ri-name">Emerging Risk — Unapproved AI Tool Adoption</div>
+              <div class="ri-sub">Field teams across West and East Africa identified using unapproved AI tools to process client data. No data governance controls applied. ARB policy gap. Risk added to register Q2 FY2025 — not previously tracked.</div>
+            </div>
+            <div class="ri-trend tr-up" title="New and increasing — emerging risk">↑</div>
+            <div class="ri-badge bh" style="background:#f0e4f8;color:#6a3d9a">Emerging</div>
+            <div class="ri-owner">ARB · IT Risk Lead<br>Q3 FY2025</div>
+          </div>
+
+        </div>
+        <div style="margin-top:.75rem;display:flex;gap:1.25rem;font-size:10px;color:var(--ink3)">
+          <span style="color:var(--crit);font-weight:500">↑ Worsening</span>
+          <span style="color:var(--high)">→ Stable</span>
+          <span style="color:var(--mod);font-weight:500">↓ Improving &nbsp;|&nbsp; ↓↓ Fast improving</span>
+        </div>
+      </div>
+
+      <!-- DOMAIN GAUGES -->
+      <div class="block">
+        <div class="block-title">Domain Posture — Current vs Target</div>
+        <div class="gauge-grid">
+
+          <div class="gauge crit" data-tip="Cyber: No group SIEM. 42% MFA gap. 320 unresolved vulnerabilities.">
+            <div class="g-label">Cyber Security</div>
+            <div class="g-val-row">
+              <div class="g-val">2.0<span style="font-size:14px">/5</span></div>
+              <div class="g-target">Target: 4.0</div>
+            </div>
+            <div class="g-bar"><div class="g-fill" style="width:0%" data-w="40%"></div></div>
+            <div class="g-status">Critical — SIEM blind spot · MFA gap · Detection risk</div>
+          </div>
+
+          <div class="gauge high" data-tip="DR: 40% test success rate. WA and EA untested 18+ months.">
+            <div class="g-label">DR &amp; Resilience</div>
+            <div class="g-val-row">
+              <div class="g-val">40<span style="font-size:14px">%</span></div>
+              <div class="g-target">Target: 90%</div>
+            </div>
+            <div class="g-bar"><div class="g-fill" style="width:0%" data-w="40%"></div></div>
+            <div class="g-status">High — test schedule active · WA test imminent</div>
+          </div>
+
+          <div class="gauge high" data-tip="IAM: Framework deployed in AFT SA. WA and EA rollout Q2.">
+            <div class="g-label">Identity &amp; Access</div>
+            <div class="g-val-row">
+              <div class="g-val">58<span style="font-size:14px">%</span></div>
+              <div class="g-target">Target: 100%</div>
+            </div>
+            <div class="g-bar"><div class="g-fill" style="width:0%" data-w="58%"></div></div>
+            <div class="g-status">High — IAM framework live · MFA rollout ongoing</div>
+          </div>
+
+          <div class="gauge mod" data-tip="Compliance: 55% group average across 7 domains. Vendor mgmt lowest at 38%.">
+            <div class="g-label">Compliance Score</div>
+            <div class="g-val-row">
+              <div class="g-val">55<span style="font-size:14px">%</span></div>
+              <div class="g-target">Target: 85%</div>
+            </div>
+            <div class="g-bar"><div class="g-fill" style="width:0%" data-w="55%"></div></div>
+            <div class="g-status">Medium — improving · Vendor mgmt weakest domain</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BUDGET OPTIMISATION -->
+      <div class="block">
+        <div class="block-title">Budget &amp; Cost Optimisation</div>
+        <div class="budget-row">
+          <div class="bud-stat">
+            <div class="bud-val">R14M</div>
+            <div class="bud-lbl">Total IT budget<br>FY2025</div>
+          </div>
+          <div class="bud-stat">
+            <div class="bud-val" style="color:var(--crit)">R4.5M</div>
+            <div class="bud-lbl">Annual cloud<br>spend</div>
+          </div>
+          <div class="bud-stat">
+            <div class="bud-val" style="color:var(--high)">+2.5%</div>
+            <div class="bud-lbl">Q2 budget<br>variance</div>
+          </div>
+          <div class="bud-stat">
+            <div class="bud-val" style="color:var(--mod)">R1.04M</div>
+            <div class="bud-lbl">Annual savings<br>identified</div>
+          </div>
+        </div>
+        <div class="savings-list">
+          <div class="sav-item">
+            <div class="sav-dot" style="background:var(--low)"></div>
+            <div class="sav-text">Azure reserved instances — <strong>R380K/yr</strong> · In progress</div>
+          </div>
+          <div class="sav-item">
+            <div class="sav-dot" style="background:var(--high)"></div>
+            <div class="sav-text">M365 license right-sizing — <strong>R210K/yr</strong> · Scoping</div>
+          </div>
+          <div class="sav-item">
+            <div class="sav-dot" style="background:var(--mod)"></div>
+            <div class="sav-text">SaaS rationalisation (8 tools) — <strong>R160K/yr</strong> · Planned Q4</div>
+          </div>
+          <div class="sav-item">
+            <div class="sav-dot" style="background:var(--crit)"></div>
+            <div class="sav-text">Vendor consolidation (30→15) — <strong>R290K/yr</strong> · FY2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECISIONS REQUIRED -->
+      <div class="block">
+        <div class="block-title">Executive Decisions Required — Board</div>
+        <div class="decision-list">
+
+          <div class="decision d-urgent">
+            <div class="d-type">Decision</div>
+            <div class="d-body">
+              <div class="d-title">Endorse R3.9M Technology Investment Plan</div>
+              <div class="d-desc">Approve the four-programme investment to close critical risk gaps: SIEM expansion (R600K), Azure reserved instances (R1.8M commitment), NG/KE cloud migration (R1.0M), DR modernisation (R500K). Resolves 4 of top 5 risks. ROI payback: 3.75 years on savings alone — before risk reduction value is considered.</div>
+            </div>
+            <div class="d-due">Required<br>Q2 FY2025</div>
+          </div>
+
+          <div class="decision d-high">
+            <div class="d-type">Direction</div>
+            <div class="d-body">
+              <div class="d-title">Direct Closure of All Repeat Audit Findings by Q3</div>
+              <div class="d-desc">Three high-severity findings have now repeated for two consecutive external audit cycles. Board must direct management to close AF-001, AF-002, and AF-003 before the Q3 Board Risk Committee meeting. A formal remediation tracker with named owners is now active.</div>
+            </div>
+            <div class="d-due">Q3 FY2025<br>deadline</div>
+          </div>
+
+          <div class="decision d-note">
+            <div class="d-type">Note &amp; Accept</div>
+            <div class="d-body">
+              <div class="d-title">Accept Q2 Technology Risk Report — Overall Rating: HIGH</div>
+              <div class="d-desc">The Board is asked to formally note and accept this report as an accurate and complete representation of AFT Group's current technology risk exposure. Two of four critical risks have been downgraded to High this quarter — reflecting active remediation progress.</div>
+            </div>
+            <div class="d-due">This meeting</div>
+          </div>
+
+          <div class="decision d-satisfy">
+            <div class="d-type">Satisfy Itself</div>
+            <div class="d-body">
+              <div class="d-title">Confirm Regulatory Notification Protocols at EXCO</div>
+              <div class="d-desc">AFT Group operates under POPIA, NDPR, Kenya DPA, Ghana DPA, and Botswana DPA. All require breach notification within 48–72 hours. The Board must satisfy itself that EXCO understands these obligations and that incident response protocols have been tested at executive level.</div>
+            </div>
+            <div class="d-due">Q2 FY2025</div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /col-left -->
+
+    <!-- ════ RIGHT COLUMN ════ -->
+    <div class="col-right">
+
+      <!-- OVERALL COMPLIANCE SCORE -->
+      <div class="rc-block">
+        <div class="rc-title">Group Compliance Score</div>
+        <div class="overall-score">
+          <div class="os-val">55%</div>
+          <div class="os-label">Overall group compliance — 7 domains</div>
+          <div class="os-trend">
+            <span style="color:var(--mod)">↑ +3pts from Q1</span>
+            &nbsp;·&nbsp; Target: 85%
+          </div>
+        </div>
+        <div class="compliance-list">
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Identity &amp; Access</span><span class="comp-val cv-crit">52%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-crit" style="width:0%" data-w="52%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Endpoint Security</span><span class="comp-val cv-high">61%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-high" style="width:0%" data-w="61%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Data &amp; Backup</span><span class="comp-val cv-high">74%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-high" style="width:0%" data-w="74%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Network Security</span><span class="comp-val cv-crit">55%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-crit" style="width:0%" data-w="55%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Cloud Governance</span><span class="comp-val cv-high">67%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-high" style="width:0%" data-w="67%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">Vendor Management</span><span class="comp-val cv-crit">38%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-crit" style="width:0%" data-w="38%"></div></div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-row"><span class="comp-lbl">DR &amp; Resilience</span><span class="comp-val cv-crit">40%</span></div>
+            <div class="comp-bar"><div class="comp-fill cf-crit" style="width:0%" data-w="40%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CYBER POSTURE -->
+      <div class="rc-block">
+        <div class="rc-title">Cyber Security Posture</div>
+        <div class="posture-list">
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--crit-bg)">🔍</div>
+            <div class="posture-text">
+              <div class="pt-name">Threat Detection (SIEM)</div>
+              <div class="pt-status">Sentinel active: HQ only · 3 OpCos blind</div>
+            </div>
+            <div class="posture-badge bc">Critical</div>
+          </div>
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--crit-bg)">🔐</div>
+            <div class="posture-text">
+              <div class="pt-name">MFA Coverage</div>
+              <div class="pt-status">58% active · EA at 34% · Q2 mandate</div>
+            </div>
+            <div class="posture-badge bc">Critical</div>
+          </div>
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--high-bg)">🛡</div>
+            <div class="posture-text">
+              <div class="pt-name">Endpoint Protection</div>
+              <div class="pt-status">Defender suite active · Group-wide</div>
+            </div>
+            <div class="posture-badge bh">Moderate</div>
+          </div>
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--high-bg)">👤</div>
+            <div class="posture-text">
+              <div class="pt-name">Privileged Access (PIM)</div>
+              <div class="pt-status">Live in AFT SA · WA/EA rolling out</div>
+            </div>
+            <div class="posture-badge bh">In Progress</div>
+          </div>
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--mod-bg)">📋</div>
+            <div class="posture-text">
+              <div class="pt-name">Incident Response</div>
+              <div class="pt-status">P1–P4 framework live · No P1 in Q2</div>
+            </div>
+            <div class="posture-badge bm">Defined</div>
+          </div>
+          <div class="posture-item">
+            <div class="posture-icon" style="background:var(--crit-bg)">⚠️</div>
+            <div class="posture-text">
+              <div class="pt-name">Unresolved Vulnerabilities</div>
+              <div class="pt-status">320 critical open · 78 resolved YTD</div>
+            </div>
+            <div class="posture-badge bc">High Volume</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DR READINESS -->
+      <div class="rc-block">
+        <div class="rc-title">DR Readiness by OpCo</div>
+        <div style="display:flex;flex-direction:column;gap:.45rem">
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;padding:.4rem .6rem;background:#fff;border:1px solid var(--rule2);border-radius:4px">
+            <span style="font-size:11px;font-weight:500;color:var(--ink2)">AFT South Africa</span>
+            <span style="font-size:10px;color:var(--ink3)">Q1 tested · Passed</span>
+            <span class="posture-badge bm">✓ Validated</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;padding:.4rem .6rem;background:#fff;border:1px solid var(--rule2);border-radius:4px">
+            <span style="font-size:11px;font-weight:500;color:var(--ink2)">AFT West Africa</span>
+            <span style="font-size:10px;color:var(--ink3)">Q2 test scheduled</span>
+            <span class="posture-badge bh">⏳ Scheduled</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;padding:.4rem .6rem;background:var(--crit-bg);border:1px solid #f5c5ba;border-radius:4px">
+            <span style="font-size:11px;font-weight:500;color:var(--ink2)">AFT East Africa</span>
+            <span style="font-size:10px;color:var(--ink3)">18+ months untested</span>
+            <span class="posture-badge bc">⚠ At Risk</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto auto;gap:.5rem;align-items:center;padding:.4rem .6rem;background:#fff;border:1px solid var(--rule2);border-radius:4px">
+            <span style="font-size:11px;font-weight:500;color:var(--ink2)">AFT Southern Africa</span>
+            <span style="font-size:10px;color:var(--ink3)">Q3 test planned</span>
+            <span class="posture-badge bd">○ Planned</span>
+          </div>
+        </div>
+        <div style="margin-top:.65rem;padding:.55rem .7rem;background:var(--high-bg);border-radius:4px;border-left:3px solid var(--high)">
+          <div style="font-size:10.5px;color:var(--high);line-height:1.5"><strong>Group DR test success rate: 40%</strong> (Q1 FY2025). Target: 90% by Q4 FY2025. Quarterly test schedule now mandated — all OpCos.</div>
+        </div>
+      </div>
+
+      <!-- MATURITY SNAPSHOT -->
+      <div class="rc-block">
+        <div class="rc-title">IT Maturity Snapshot — Group Avg 2.4/5</div>
+        <div class="maturity-grid">
+          <div class="mat-cell" style="background:var(--mod-bg);border-color:#b0ddd2">
+            <div class="mat-opco">AFT South Africa</div>
+            <div class="mat-score" style="color:var(--mod)">3.1</div>
+            <div class="mat-label">Defined · Most mature</div>
+            <div class="mat-bar" style="background:var(--mat-bar,var(--mod));width:62%"></div>
+          </div>
+          <div class="mat-cell" style="background:var(--high-bg);border-color:#f5deb0">
+            <div class="mat-opco">AFT West Africa</div>
+            <div class="mat-score" style="color:var(--high)">2.2</div>
+            <div class="mat-label">Developing · Maturing</div>
+            <div class="mat-bar" style="background:var(--high);width:44%"></div>
+          </div>
+          <div class="mat-cell" style="background:var(--crit-bg);border-color:#f5c5ba">
+            <div class="mat-opco">AFT East Africa</div>
+            <div class="mat-score" style="color:var(--crit)">2.0</div>
+            <div class="mat-label">Reactive · Most gaps</div>
+            <div class="mat-bar" style="background:var(--crit);width:40%"></div>
+          </div>
+          <div class="mat-cell" style="background:var(--high-bg);border-color:#f5deb0">
+            <div class="mat-opco">AFT Southern Africa</div>
+            <div class="mat-score" style="color:var(--high)">2.4</div>
+            <div class="mat-label">Developing · Improving</div>
+            <div class="mat-bar" style="background:var(--high);width:48%"></div>
+          </div>
+        </div>
+        <div style="margin-top:.6rem;display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);padding:.4rem .6rem;background:var(--paper2);border-radius:4px">
+          <span>Group average: <strong style="color:var(--ink2)">2.4 / 5</strong></span>
+          <span>FY2027 target: <strong style="color:var(--mod)">4.0 / 5</strong></span>
+        </div>
+      </div>
+
+    </div><!-- /col-right -->
+
+  </div><!-- /main -->
+
+  <!-- ══════════ FOOTER STAT STRIP ══════════ -->
+  <div class="footer-strip">
+    <div class="fs-cell">
+      <div class="fs-lbl">Annual IT Budget</div>
+      <div class="fs-val">R14M</div>
+      <div class="fs-sub">R4.5M cloud · 32% total</div>
+    </div>
+    <div class="fs-cell">
+      <div class="fs-lbl">Investment Ask</div>
+      <div class="fs-val" style="color:var(--crit)">R3.9M</div>
+      <div class="fs-sub">Closes 4 of 5 critical risks</div>
+    </div>
+    <div class="fs-cell">
+      <div class="fs-lbl">Savings Identified</div>
+      <div class="fs-val" style="color:var(--mod)">R1.04M/yr</div>
+      <div class="fs-sub">Payback: 3.75 years</div>
+    </div>
+    <div class="fs-cell">
+      <div class="fs-lbl">Field Users Exposed</div>
+      <div class="fs-val">25,000</div>
+      <div class="fs-sub">Daily active · 6 countries</div>
+    </div>
+    <div class="fs-cell">
+      <div class="fs-lbl">Open Audit Findings</div>
+      <div class="fs-val" style="color:var(--crit)">12</div>
+      <div class="fs-sub">3 High · 4 are repeat</div>
+    </div>
+    <div class="fs-cell">
+      <div class="fs-lbl">Next Board Review</div>
+      <div class="fs-val">Aug 2025</div>
+      <div class="fs-sub">Q3 FY2025 · Board Risk Cmte</div>
+    </div>
+  </div>
+
+  <!-- ══════════ DOC FOOTER ══════════ -->
+  <div class="doc-footer">
+    <span>AFT Group Holdings · Group IT Risk &amp; Technical Lead · Q2 FY2025 · Board Confidential</span>
+    <span>Prepared for: Board Risk Committee · Approved by: Group CIO</span>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+window.addEventListener('load', function () {
+  // Animate gauge bars
+  setTimeout(function () {
+    document.querySelectorAll('.g-fill[data-w]').forEach(function (el) {
+      el.style.width = el.getAttribute('data-w');
+    });
+    document.querySelectorAll('.comp-fill[data-w]').forEach(function (el) {
+      el.style.width = el.getAttribute('data-w');
+    });
+  }, 350);
+});
+</script>
+</body>
+</html>
